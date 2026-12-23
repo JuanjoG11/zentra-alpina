@@ -252,7 +252,7 @@ const processSheetsClientSide = (parsedFiles, selectedSheets, configuredWorkDay 
     }
     if (typeof dateVal === 'number') {
       const dObj = new Date((dateVal - 25569) * 86400 * 1000);
-      return `${dObj.getMonth() + 1}/${dObj.getDate()}/${dObj.getFullYear()}`;
+      return `${dObj.getUTCMonth() + 1}/${dObj.getUTCDate()}/${dObj.getUTCFullYear()}`;
     }
     const str = String(dateVal).trim();
     if (str.includes('0000-00-00')) return '';
@@ -280,21 +280,23 @@ const processSheetsClientSide = (parsedFiles, selectedSheets, configuredWorkDay 
       dObj = dateVal;
     } else if (typeof dateVal === 'number') {
       dObj = new Date((dateVal - 25569) * 86400 * 1000);
+      const y = dObj.getUTCFullYear();
+      const m = String(dObj.getUTCMonth() + 1).padStart(2, '0');
+      const d = String(dObj.getUTCDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
     } else {
       const str = String(dateVal).trim();
       if (str.includes('0000-00-00')) return '';
       const matchYMD = str.match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})/);
       if (matchYMD) {
-        dObj = new Date(parseInt(matchYMD[1], 10), parseInt(matchYMD[2], 10) - 1, parseInt(matchYMD[3], 10));
-      } else {
-        const matchDMY = str.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})/);
-        if (matchDMY) {
-          dObj = new Date(parseInt(matchDMY[3], 10), parseInt(matchDMY[2], 10) - 1, parseInt(matchDMY[1], 10));
-        } else {
-          const parsed = Date.parse(str);
-          if (!isNaN(parsed)) dObj = new Date(parsed);
-        }
+        return `${matchYMD[1]}-${matchYMD[2].padStart(2,'0')}-${matchYMD[3].padStart(2,'0')}`;
       }
+      const matchDMY = str.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})/);
+      if (matchDMY) {
+        return `${matchDMY[3]}-${matchDMY[2].padStart(2,'0')}-${matchDMY[1].padStart(2,'0')}`;
+      }
+      const parsed = Date.parse(str);
+      if (!isNaN(parsed)) dObj = new Date(parsed);
     }
     if (dObj && !isNaN(dObj.getTime())) {
       const y = dObj.getFullYear();
@@ -336,7 +338,7 @@ const processSheetsClientSide = (parsedFiles, selectedSheets, configuredWorkDay 
   // - Marca:    nmTpMarca
   // - Devolución: motivo no vacío Y vlrAntesIva < 0
   // - Facturas: contar únicas nbFactura SOLO cuando motivo está vacío
-  const dateKeys = ['dtContabilizacion'];                          // solo fecha contable
+  const dateKeys = ['dtContabilizacion', 'dtCierrePlanilla', 'dtFactura', 'fecha', 'Fecha', 'FECHA', 'date'];
   const zoneKeys = ['nbZona','macrozona_id','macro','zona','Codigo Zona','CodigoZona'];
   const sellerKeys = ['nmZona','conductor','vendedor','Ejecutivo Ventas'];
   const cityKeys = ['txCiudad','nbCiudad','txBarrio','nbDepartamento','txDepartamento'];

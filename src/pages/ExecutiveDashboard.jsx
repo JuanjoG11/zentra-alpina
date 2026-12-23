@@ -180,25 +180,6 @@ const ExecutiveDashboard = () => {
     const from = dateFrom ? new Date(dateFrom) : null;
     const to   = dateTo   ? new Date(dateTo)   : null;
 
-    // Cortar salesDaily y returnsDaily al día hábil configurado (currentWorkDay)
-    // Si workDay = 16, solo incluir los primeros 16 días hábiles del período
-    const wd = currentWorkDay > 0 ? currentWorkDay : 0;
-    const cutByWorkDay = (rows) => {
-      if (!wd) return rows;
-      // Ordenar por fecha y tomar solo los primeros `wd` días únicos con ventas
-      const sorted = [...rows].sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
-      const uniqueDays = [];
-      const seen = new Set();
-      for (const row of sorted) {
-        if (!seen.has(row.fecha)) { seen.add(row.fecha); uniqueDays.push(row.fecha); }
-      }
-      const allowedDays = new Set(uniqueDays.slice(0, wd));
-      return rows.filter(r => allowedDays.has(r.fecha));
-    };
-
-    const salesFiltered = cutByWorkDay(dbData.salesDaily || []);
-    const returnsFiltered = cutByWorkDay(dbData.returnsDaily || []);
-
     const applyDateRange = (rows) => {
       if (!from && !to) return rows;
       return rows.filter(d => {
@@ -212,10 +193,31 @@ const ExecutiveDashboard = () => {
 
     return {
       ...dbData,
-      salesDaily:   applyDateRange(salesFiltered),
-      returnsDaily: applyDateRange(returnsFiltered),
+      salesDaily:   applyDateRange(dbData.salesDaily   || []),
+      returnsDaily: applyDateRange(dbData.returnsDaily || []),
     };
-  }, [dbData, dateFrom, dateTo, currentWorkDay]);
+  }, [dbData, dateFrom, dateTo]);
+
+  // Datos cortados al día hábil configurado — solo para KPIs, no para la tabla
+  const filteredDbDataForKpis = useMemo(() => {
+    const wd = currentWorkDay > 0 ? currentWorkDay : 0;
+    if (!wd) return filteredDbData;
+    const cutByWorkDay = (rows) => {
+      const sorted = [...rows].sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
+      const uniqueDays = [];
+      const seen = new Set();
+      for (const row of sorted) {
+        if (!seen.has(row.fecha)) { seen.add(row.fecha); uniqueDays.push(row.fecha); }
+      }
+      const allowedDays = new Set(uniqueDays.slice(0, wd));
+      return rows.filter(r => allowedDays.has(r.fecha));
+    };
+    return {
+      ...filteredDbData,
+      salesDaily:   cutByWorkDay(filteredDbData.salesDaily   || []),
+      returnsDaily: cutByWorkDay(filteredDbData.returnsDaily || []),
+    };
+  }, [filteredDbData, currentWorkDay]);
 
   const filteredData = getFilteredData(filteredDbData, filters);
   const kpis = calculateKPIs(filteredData);

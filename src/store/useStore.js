@@ -307,9 +307,16 @@ const useStore = create((set, get) => ({
         // Skip negative rows (returns that shouldn't be in sales_daily)
         if (ventas <= 0) return;
 
-        // Format to M/D/YYYY
-        const dObj = new Date(rawDate + 'T00:00:00');
-        const formattedDate = `${dObj.getMonth() + 1}/${dObj.getDate()}/${dObj.getFullYear()}`;
+        // Format to M/D/YYYY — parsear sin timezone para evitar desplazamiento de un día
+        const dateParts = rawDate.split('-');
+        let formattedDate;
+        if (dateParts.length === 3) {
+          // rawDate = 'YYYY-MM-DD' — construir directamente sin Date() para evitar UTC offset
+          formattedDate = `${parseInt(dateParts[1], 10)}/${parseInt(dateParts[2], 10)}/${dateParts[0]}`;
+        } else {
+          const dObj = new Date(rawDate + 'T00:00:00');
+          formattedDate = `${dObj.getMonth() + 1}/${dObj.getDate()}/${dObj.getFullYear()}`;
+        }
         const zone = s.zona || 'OTRO';
 
         const key = `${formattedDate}_${zone}`;
