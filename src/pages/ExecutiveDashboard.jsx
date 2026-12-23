@@ -177,27 +177,45 @@ const ExecutiveDashboard = () => {
 
   // Apply date filter to salesDaily before calculating KPIs
   const filteredDbData = useMemo(() => {
-    if (!dateFrom && !dateTo) return dbData;
     const from = dateFrom ? new Date(dateFrom) : null;
     const to   = dateTo   ? new Date(dateTo)   : null;
+
+    // Cortar salesDaily y returnsDaily al día hábil configurado (currentWorkDay)
+    // Si workDay = 16, solo incluir los primeros 16 días hábiles del período
+    const wd = currentWorkDay > 0 ? currentWorkDay : 0;
+    const cutByWorkDay = (rows) => {
+      if (!wd) return rows;
+      // Ordenar por fecha y tomar solo los primeros `wd` días únicos con ventas
+      const sorted = [...rows].sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
+      const uniqueDays = [];
+      const seen = new Set();
+      for (const row of sorted) {
+        if (!seen.has(row.fecha)) { seen.add(row.fecha); uniqueDays.push(row.fecha); }
+      }
+      const allowedDays = new Set(uniqueDays.slice(0, wd));
+      return rows.filter(r => allowedDays.has(r.fecha));
+    };
+
+    const salesFiltered = cutByWorkDay(dbData.salesDaily || []);
+    const returnsFiltered = cutByWorkDay(dbData.returnsDaily || []);
+
+    const applyDateRange = (rows) => {
+      if (!from && !to) return rows;
+      return rows.filter(d => {
+        const dt = new Date(d.fecha);
+        if (isNaN(dt.getTime())) return false;
+        if (from && dt < from) return false;
+        if (to   && dt > to)   return false;
+        return true;
+      });
+    };
+
     return {
       ...dbData,
-      salesDaily: (dbData.salesDaily || []).filter(d => {
-        const dt = new Date(d.fecha);
-        if (isNaN(dt.getTime())) return false;
-        if (from && dt < from) return false;
-        if (to   && dt > to)   return false;
-        return true;
-      }),
-      returnsDaily: (dbData.returnsDaily || []).filter(d => {
-        const dt = new Date(d.fecha);
-        if (isNaN(dt.getTime())) return false;
-        if (from && dt < from) return false;
-        if (to   && dt > to)   return false;
-        return true;
-      })
+      salesDaily:   applyDateRange(salesFiltered),
+      returnsDaily: applyDateRange(returnsFiltered),
     };
-  }, [dbData, dateFrom, dateTo]);
+  }, [dbData, dateFrom, dateTo, currentWorkDay]);
 
   const filteredData = getFilteredData(filteredDbData, filters);
   const kpis = calculateKPIs(filteredData);
