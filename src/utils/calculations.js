@@ -16,7 +16,7 @@ export const DIAS_HABILES_POR_PERIODO = {
   '2026-09': 22,
   '2026-10': 22,
   '2026-11': 21,
-  '2026-12': 20,
+  '2026-12': 22,
 };
 
 /** Devuelve los días hábiles del período dado. Si no está en el mapa, cuenta días hábiles del mes. */
@@ -49,7 +49,7 @@ export const PRESUPUESTO_CANAL_POR_PERIODO = {
   '2026-09': 4210000000,
   '2026-10': 4210000000,
   '2026-11': 4210000000,
-  '2026-12': 4210000000,
+  '2026-12': 4650000000,
 };
 
 /** Devuelve el presupuesto total del canal para el período dado. */

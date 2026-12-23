@@ -283,12 +283,13 @@ const Topbar = () => {
     const list = new Map(); // key → label
     const m = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 
-    // Períodos base que siempre deben estar disponibles en los filtros
-    const basePeriods = ['2026-08', '2026-07', '2026-06'];
-    basePeriods.forEach(pKey => {
-      const [y, mo] = pKey.split('-').map(Number);
-      list.set(pKey, `${m[mo - 1]} ${y}`);
-    });
+    // Períodos base: los últimos 6 meses + el mes actual, siempre disponibles
+    const now = new Date();
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const pKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      list.set(pKey, `${m[d.getMonth()]} ${d.getFullYear()}`);
+    }
 
     if (selectedPeriod && !list.has(selectedPeriod)) {
       const parts = selectedPeriod.split('-');

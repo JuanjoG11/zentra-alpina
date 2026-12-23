@@ -204,19 +204,11 @@ const ExecutiveDashboard = () => {
 
   // Period label from data — usa selectedPeriod como fallback si no hay datos
   const activePeriodLabel = useMemo(() => {
-    const valid = (filteredData.salesDaily || [])
-      .filter(d => d.fecha && d.fecha !== 'general')
-      .map(d => new Date(d.fecha)).filter(d => !isNaN(d.getTime()));
     const months = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-    if (!valid.length) {
-      // Derivar label desde selectedPeriod (formato YYYY-MM)
-      const parts = (filters.selectedPeriod || '').match(/^(\d{4})-(\d{2})$/);
-      if (parts) return `${months[parseInt(parts[2], 10) - 1]} ${parts[1]}`;
-      return filters.selectedPeriod || 'Sin datos';
-    }
-    valid.sort((a,b) => b-a);
-    return `${months[valid[0].getMonth()]} ${valid[0].getFullYear()}`;
-  }, [filteredData.salesDaily, filters.selectedPeriod]);
+    const parts = (selectedPeriod || '').match(/^(\d{4})-(\d{2})$/);
+    if (parts) return `${months[parseInt(parts[2], 10) - 1]} ${parts[1]}`;
+    return selectedPeriod || 'Sin datos';
+  }, [selectedPeriod]);
 
   // Clear date filter
   const clearDates = () => { setDateFrom(''); setDateTo(''); };

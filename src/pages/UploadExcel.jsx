@@ -919,7 +919,9 @@ const UploadExcel = () => {
 
   // Período destino del upload — por defecto el período activo en la app,
   // pero el usuario puede cambiarlo para cargar datos de un mes anterior sin cambiar la vista.
-  const [uploadPeriodOverride, setUploadPeriodOverride] = useState('');
+  const _now = new Date();
+  const _currentCalPeriod = `${_now.getFullYear()}-${String(_now.getMonth() + 1).padStart(2, '0')}`;
+  const [uploadPeriodOverride, setUploadPeriodOverride] = useState(_currentCalPeriod);
   const effectiveUploadPeriod = uploadPeriodOverride || selectedPeriod;
 
   const steps = [
